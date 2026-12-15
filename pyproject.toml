@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ipl-pulse-analytics"
+version = "2.0.0"
+description = "IPL Player Performance Analytics Warehouse, ETL Engine & Interactive Match-Centre Dashboard"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+oracle = ["oracledb>=2.0.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+ipl-pulse = "ipl_analytics.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPL Pulse — Match-Centre &amp; Player Performance Analytics</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">IP</div>
+        <div>
+          <div class="brand-title">IPL Pulse</div>
+          <div class="brand-sub">Match-Centre v2.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Views">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-dot"></span>
+          <span>Overview &amp; Franchises</span>
+        </button>
+        <button class="nav-item" data-view="players">
+          <span class="nav-dot"></span>
+          <span>Player Explorer</span>
+        </button>
+        <button class="nav-item" data-view="seasons">
+          <span class="nav-dot"></span>
+          <span>Season Honours</span>
+        </button>
+        <button class="nav-item" data-view="duel">
+          <span class="nav-dot"></span>
+          <span>Head-to-Head Duel</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <span class="nav-dot"></span>
+          <span>Data Quality &amp; Proof</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-section-label">Reports &amp; Exports</div>
+        <a class="export-link" href="exports/IPL_Performance_Dashboard_Report.pdf" download>
+          Dashboard Report PDF
+        </a>
+        <a class="export-link" href="exports/IPL_Dataset_Proof_and_Metadata_Report.pdf" download>
+          Dataset Proof &amp; Metadata PDF
+        </a>
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          Switch to Night Mode
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Overview &amp; Franchise Hub</h1>
+          <p id="view-subtitle">Reconciled IPL Star Schema across all seasons, players &amp; ball-by-ball deliveries</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="quick-jump">
+            <input id="global-player-jump" list="player-datalist" type="text" placeholder="Quick-open player dossier..." />
+            <datalist id="player-datalist"></datalist>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Global KPI Strip -->
+        <section class="kpi-strip" id="kpi-strip"></section>
+
+        <!-- VIEW 1: OVERVIEW & FRANCHISES -->
+        <section class="view-pane" id="view-overview">
+          <div class="grid-2-wide">
+            <article class="card">
+              <div class="card-header">
+                <h2>Season Scoring &amp; Run-Rate Evolution</h2>
+                <span class="pill">2008 &ndash; Present</span>
+              </div>
+              <div id="season-evolution-chart" class="chart-box"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Benchmark Stars Verification</h2>
+                <span class="pill pill-accent">5 Core Profiles</span>
+              </div>
+              <div id="benchmark-spotlight" class="benchmark-list"></div>
+            </article>
+          </div>
+
+          <article class="card" style="margin-top: 18px;">
+            <div class="card-header">
+              <h2>Canonical Franchise Dominance Matrix</h2>
+              <span class="pill">Historical Rebrands Consolidated</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Franchise</th>
+                    <th class="num">Matches</th>
+                    <th class="num">Wins</th>
+                    <th class="num">Win %</th>
+                    <th class="num">Total Runs</th>
+                    <th class="num">Wickets Taken</th>
+                    <th>Win Share</th>
+                  </tr>
+                </thead>
+                <tbody id="franchise-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: PLAYER EXPLORER -->
+        <section class="view-pane hidden" id="view-players">
+          <div class="filter-bar card">
+            <div class="filter-group grow">
+              <label for="explorer-search">Search Player</label>
+              <input id="explorer-search" type="text" placeholder="Type name (e.g. Kohli, Bumrah, Rashid)" />
+            </div>
+            <div class="filter-group">
+              <label>Role</label>
+              <div class="role-pills" id="role-pills">
+                <button class="role-pill active" data-role="ALL" type="button">All</button>
+                <button class="role-pill" data-role="Batter" type="button">Batter</button>
+                <button class="role-pill" data-role="All-Rounder" type="button">All-Rounder</button>
+                <button class="role-pill" data-role="Bowler" type="button">Bowler</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="explorer-franchise">Franchise</label>
+              <select id="explorer-franchise">
+                <option value="ALL">All Franchises</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="explorer-sort">Sort Metric</label>
+              <select id="explorer-sort">
+                <option value="bat_runs">Career Runs</option>
+                <option value="bowl_wickets">Career Wickets</option>
+                <option value="bat_strike_rate">Strike Rate (250+ BF)</option>
+                <option value="bat_average">Batting Avg (20+ Inn)</option>
+                <option value="bowl_economy">Economy (40+ Overs)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Layout</label>
+              <div class="layout-toggle">
+                <button class="layout-btn active" data-layout="cards" type="button">Cards</button>
+                <button class="layout-btn" data-layout="table" type="button">Table</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-meta">
+            <span id="explorer-count"></span>
+            <button id="explorer-more-btn" class="btn-outline hidden" type="button">Load More Players</button>
+          </div>
+
+          <div id="explorer-cards" class="player-grid"></div>
+
+          <div id="explorer-table-wrap" class="card table-scroll hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Role</th>
+                  <th>Franchise</th>
+                  <th class="num">Inn</th>
+                  <th class="num">Runs</th>
+                  <th class="num">Avg</th>
+                  <th class="num">SR</th>
+                  <th class="num">Wkts</th>
+                  <th class="num">Econ</th>
+                </tr>
+              </thead>
+              <tbody id="explorer-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SEASON HONOURS -->
+        <section class="view-pane hidden" id="view-seasons">
+          <div class="season-toolbar card">
+            <div class="season-controls">
+              <button class="btn-outline" id="season-prev" type="button">&larr; Older</button>
+              <select id="season-picker"></select>
+              <button class="btn-outline" id="season-next" type="button">Newer &rarr;</button>
+            </div>
+            <div id="season-meta-pills" class="season-meta-pills"></div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <h2>Orange Cap Race</h2>
+                <span class="pill">RANK vs DENSE_RANK</span>
+              </div>
+              <div id="orange-hero"></div>
+              <div id="orange-chart" class="chart-box" style="margin: 12px 0;"></div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Rk (Dense)</th><th>Batter</th><th>Franchise</th><th class="num">Inn</th><th class="num">Runs</th><th class="num">Avg</th><th class="num">SR</th></tr>
+                  </thead>
+                  <tbody id="orange-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Purple Cap Race</h2>
+                <span class="pill">Tie-Break: Economy</span>
+              </div>
+              <div id="purple-hero"></div>
+              <div id="purple-chart" class="chart-box" style="margin: 12px 0;"></div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Rk (Dense)</th><th>Bowler</th><th>Franchise</th><th class="num">Inn</th><th class="num">Wkts</th><th class="num">Econ</th><th class="num">Avg</th></tr>
+                  </thead>
+                  <tbody id="purple-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 4: HEAD-TO-HEAD DUEL -->
+        <section class="view-pane hidden" id="view-duel">
+          <div class="duel-controls card">
+            <div class="filter-group grow">
+              <label for="duel-a">Contender A</label>
+              <select id="duel-a"></select>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="filter-group grow">
+              <label for="duel-b">Contender B</label>
+              <select id="duel-b"></select>
+            </div>
+            <div class="preset-chips">
+              <button class="chip-btn" data-a="V Kohli" data-b="RG Sharma" type="button">Kohli vs Rohit</button>
+              <button class="chip-btn" data-a="V Kohli" data-b="DA Warner" type="button">Kohli vs Warner</button>
+              <button class="chip-btn" data-a="JJ Bumrah" data-b="SP Narine" type="button">Bumrah vs Narine</button>
+              <button class="chip-btn" data-a="MS Dhoni" data-b="AD Russell" type="button">Dhoni vs Russell</button>
+            </div>
+          </div>
+
+          <div class="grid-2" id="duel-headers" style="margin-bottom: 18px;"></div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <h2>Career Metric Comparison</h2>
+                <span class="pill">Green = Edge</span>
+              </div>
+              <div id="duel-bars" style="margin-bottom: 14px;"></div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Metric</th><th class="num" id="duel-th-a">A</th><th class="num" id="duel-th-b">B</th></tr></thead>
+                  <tbody id="duel-matrix-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Season Trajectory</h2>
+                <div class="layout-toggle">
+                  <button class="layout-btn active" data-traj="runs" type="button">Runs</button>
+                  <button class="layout-btn" data-traj="wickets" type="button">Wickets</button>
+                </div>
+              </div>
+              <div id="duel-trajectory-chart" class="chart-box"></div>
+              <h3 style="margin: 18px 0 8px; font-size: 0.95rem;">Phase Strike Rate Breakdown</h3>
+              <table>
+                <thead><tr><th>Match Phase</th><th class="num" id="duel-ph-a">A</th><th class="num" id="duel-ph-b">B</th></tr></thead>
+                <tbody id="duel-phase-tbody"></tbody>
+              </table>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 5: DATA QUALITY & PROOF -->
+        <section class="view-pane hidden" id="view-audit">
+          <div id="reconcile-banner" class="reconcile-banner"></div>
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <h2>Star Schema Table Counts</h2>
+                <span class="pill">SQLite Warehouse</span>
+              </div>
+              <table>
+                <thead><tr><th>Table</th><th class="num">Verified Rows</th></tr></thead>
+                <tbody id="audit-tables-tbody"></tbody>
+              </table>
+            </article>
+            <article class="card">
+              <div class="card-header">
+                <h2>Cricket Edge-Case Audit</h2>
+                <span class="pill">NULLIF &amp; Law Guards</span>
+              </div>
+              <table>
+                <thead><tr><th>Edge Case / Cleaning Rule</th><th class="num">Observed Count</th></tr></thead>
+                <tbody id="audit-rules-tbody"></tbody>
+              </table>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Player Dossier Drawer -->
+  <div class="drawer-backdrop" id="dossier-backdrop">
+    <aside class="drawer" aria-label="Player Dossier">
+      <div class="drawer-head">
+        <div>
+          <h2 id="dossier-name"></h2>
+          <div id="dossier-meta" class="drawer-sub"></div>
+        </div>
+        <button class="btn-outline" id="dossier-close" type="button">Close &times;</button>
+      </div>
+      <div id="dossier-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <script src="data/analytics_bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

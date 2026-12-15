@@ -1,0 +1,36 @@
+{
+  "name": "IPL Pulse Editorial Pavilion",
+  "dataColors": [
+    "#0F3D2E",
+    "#C2410C",
+    "#0284C7",
+    "#D97706",
+    "#6D28D9",
+    "#059669",
+    "#E11D48",
+    "#334155"
+  ],
+  "background": "#F7F5F0",
+  "foreground": "#1C1917",
+  "tableAccent": "#0F3D2E",
+  "good": "#059669",
+  "neutral": "#78716C",
+  "bad": "#DC2626",
+  "maximum": "#0F3D2E",
+  "center": "#D97706",
+  "minimum": "#DC2626",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2DDD5" } }, "radius": 8 }],
+        "title": [{ "fontColor": { "solid": { "color": "#0F3D2E" } }, "fontFamily": "Segoe UI Semibold", "fontSize": 12 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F7F5F0" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

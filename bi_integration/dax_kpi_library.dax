@@ -1,0 +1,73 @@
+// =============================================================================
+// IPL Pulse Analytics — Power BI DAX Measure Library
+// Not-out safe, zero-ball safe, and tie-broken via RANKX.
+// =============================================================================
+
+// --- BATTING MEASURES ---
+Total Runs = SUM ( fact_match_batting[runs_scored] )
+Innings Batted = COUNTROWS ( fact_match_batting )
+Not Outs = CALCULATE ( COUNTROWS ( fact_match_batting ), fact_match_batting[is_not_out] = 1 )
+Dismissals = CALCULATE ( COUNTROWS ( fact_match_batting ), fact_match_batting[is_not_out] = 0 )
+Balls Faced = SUM ( fact_match_batting[balls_faced] )
+Fours = SUM ( fact_match_batting[fours] )
+Sixes = SUM ( fact_match_batting[sixes] )
+Fifties = SUM ( fact_match_batting[is_fifty] )
+Hundreds = SUM ( fact_match_batting[is_hundred] )
+Highest Score = MAX ( fact_match_batting[runs_scored] )
+
+Batting Average =
+DIVIDE ( [Total Runs], [Dismissals], BLANK () )
+
+Batting Strike Rate =
+DIVIDE ( [Total Runs] * 100, [Balls Faced], BLANK () )
+
+Boundary Percentage =
+DIVIDE ( ( [Fours] * 4 + [Sixes] * 6 ) * 100, [Total Runs], BLANK () )
+
+// --- BOWLING MEASURES ---
+Wickets Taken = SUM ( fact_match_bowling[wickets_taken] )
+Legal Balls Bowled = SUM ( fact_match_bowling[legal_balls] )
+Runs Conceded = SUM ( fact_match_bowling[runs_conceded] )
+Four Wicket Hauls = SUM ( fact_match_bowling[is_four_wickets] )
+Five Wicket Hauls = SUM ( fact_match_bowling[is_five_wickets] )
+
+Overs Display =
+VAR _balls = [Legal Balls Bowled]
+RETURN
+IF ( _balls > 0, INT ( DIVIDE ( _balls, 6, 0 ) ) & "." & MOD ( _balls, 6 ), "0.0" )
+
+Bowling Economy =
+DIVIDE ( [Runs Conceded], DIVIDE ( [Legal Balls Bowled], 6, BLANK () ), BLANK () )
+
+Bowling Average =
+DIVIDE ( [Runs Conceded], [Wickets Taken], BLANK () )
+
+Bowling Strike Rate =
+DIVIDE ( [Legal Balls Bowled], [Wickets Taken], BLANK () )
+
+// --- DYNAMIC RANKINGS ---
+Season Batting Rank =
+IF (
+    HASONEVALUE ( dim_player[player_name] ),
+    RANKX (
+        ALLSELECTED ( dim_player[player_name] ),
+        [Total Runs] + DIVIDE ( [Batting Strike Rate], 100000, 0 ),
+        ,
+        DESC,
+        SKIP
+    ),
+    BLANK ()
+)
+
+Season Bowling Rank =
+IF (
+    HASONEVALUE ( dim_player[player_name] ),
+    RANKX (
+        ALLSELECTED ( dim_player[player_name] ),
+        [Wickets Taken] - DIVIDE ( COALESCE ( [Bowling Economy], 99 ), 100000, 0 ),
+        ,
+        DESC,
+        SKIP
+    ),
+    BLANK ()
+)
