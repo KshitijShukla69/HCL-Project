@@ -15,6 +15,7 @@ DEFAULT_DOCS_DIR = Path("docs")
 
 AUTHOR_NAME = "Kshitij Shukla"
 AUTHOR_ROLL_NO = "250032100652"
+PROJECT_REPO_URL = "https://github.com/KshitijShukla69/HCL-Project.git"
 
 SEASON_YEAR_OVERRIDES: dict[str, int] = {
     "2007/08": 2008,

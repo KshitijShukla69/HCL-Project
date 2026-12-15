@@ -10,7 +10,7 @@ import sqlite3
 import subprocess
 from typing import Any
 
-from .config import AUTHOR_NAME, AUTHOR_ROLL_NO, CRICSHEET_ZIP_URL
+from .config import AUTHOR_NAME, AUTHOR_ROLL_NO, CRICSHEET_ZIP_URL, PROJECT_REPO_URL
 
 BROWSER_CANDIDATES = (
     Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
@@ -391,6 +391,31 @@ def _pdf_shell(
     margin: 8px 0 12px;
     break-inside: avoid;
   }}
+  .repo-card {{
+    background: #F7F5F0;
+    border: 1.5px solid #0F3D2E;
+    border-left: 5px solid #0F3D2E;
+    border-radius: 6px;
+    padding: 11px 14px;
+    margin-top: 16px;
+    break-inside: avoid;
+  }}
+  .repo-card-title {{
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: #0F3D2E;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }}
+  .repo-card a {{
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #C2410C;
+    text-decoration: underline;
+    word-break: break-all;
+  }}
   .page-break {{ break-before: page; page-break-before: always; }}
   svg {{ width: 100%; height: auto; display: block; }}
 </style>
@@ -686,6 +711,11 @@ def generate_pdf_reports(
         {"".join(f"<tr><td><strong>{s[0]}</strong></td><td><code>{_esc(s[5])}</code></td><td class='num'>{s[1]}</td><td class='num'>{s[2]:,}</td><td class='num'>{s[3]:,}</td><td class='num'>{_fmt_dec(s[4])}</td></tr>" for s in seasons_asc)}
       </tbody>
     </table>
+
+    <div class="repo-card">
+      <div class="repo-card-title">GIT REPO LINK OF THE PROJECT</div>
+      <a href="{_esc(PROJECT_REPO_URL)}">{_esc(PROJECT_REPO_URL)}</a>
+    </div>
     """
     proof_html = scratch_dir / "dataset_proof_and_metadata.html"
     proof_html.write_text(
@@ -780,6 +810,11 @@ def generate_pdf_reports(
         {"".join(f"<tr><td><strong>{_esc(t[0])}</strong></td><td>{_esc(t[1])}</td><td class='num'>{t[2]}</td><td class='num'>{_fmt_dec(t[3])}</td><td class='num'>#{t[4]}</td><td class='num'>#{t[5]}</td></tr>" for t in ties_2024)}
       </tbody>
     </table>
+
+    <div class="repo-card">
+      <div class="repo-card-title">GIT REPO LINK OF THE PROJECT</div>
+      <a href="{_esc(PROJECT_REPO_URL)}">{_esc(PROJECT_REPO_URL)}</a>
+    </div>
     """
     dash_html = scratch_dir / "ipl_performance_dashboard.html"
     dash_html.write_text(
